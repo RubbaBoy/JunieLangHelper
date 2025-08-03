@@ -22,9 +22,24 @@ public final class GrammarKitService {
     private static boolean serverStarted = false;
     
     /**
+     * Static initializer to ensure the service is initialized when the plugin starts
+     */
+    static {
+        LOG.info("GrammarKitService class loaded, initializing service...");
+        // Get the service instance, which will trigger the constructor
+        ApplicationManager.getApplication().getServiceIfCreated(GrammarKitService.class);
+        // If the service wasn't created yet, create it explicitly
+        if (!serverStarted) {
+            LOG.info("Service not created yet, creating it explicitly...");
+            ApplicationManager.getApplication().getService(GrammarKitService.class);
+        }
+    }
+    
+    /**
      * Constructor that starts the MCP server
      */
     public GrammarKitService() {
+        LOG.info("GrammarKitService constructor called");
         // Start the MCP server when the service is created
         startMCPServer();
     }
