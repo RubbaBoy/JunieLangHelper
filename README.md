@@ -1,58 +1,93 @@
-# JunieIDEHelper
+# Junie Lang Helper
 
-An IntelliJ plugin that hosts a Spring Boot server and provides functionality to trigger Grammar-Kit's code generation actions programmatically.
+An IntelliJ plugin that provides functionality to trigger Grammar-Kit's code generation actions programmatically through both an MCP server and a Unix domain socket interface. This plugin was written largely by Junie to test the tool out.
 
 ## Overview
 
-JunieIDEHelper is designed to help AI models interact with IntelliJ IDEA to generate parser and lexer code using the Grammar-Kit plugin. It provides HTTP endpoints that allow external systems to trigger the "Generate Parser Code" and "Run JFlex Generator" actions programmatically, without needing to interact with the IDE's user interface.
+Junie Lang Helper  is designed to help AI models interact with IntelliJ IDEA to generate parser and lexer code using the Grammar-Kit plugin. It provides two interfaces for triggering the "Generate Parser Code" and "Run JFlex Generator" actions programmatically, without needing to interact with the IDE's user interface:
+
+1. An MCP server with HTTP endpoints
+2. A Unix domain socket interface with bash script utilities
+
+
+> [!NOTE]
+> The MCP server is disabled until the Java MCP SDK adds support for Junie. This plugin is pretty bare-bones for now, but it gets the job done. This has only been tested on Linux.
 
 ## Features
 
-- Hosts a Spring Boot server on port 8090 (configurable via `application.properties`)
-- Provides HTTP endpoints for triggering Grammar-Kit's code generation actions
-- Automatically starts the server when the plugin is loaded
-- Handles file opening and action execution in the IDE
+- Hosts an MCP server on port 8090
+- Provides a Unix domain socket interface at `/tmp/grammar-kit-backend.sock`
 
 ## Requirements
 
 - IntelliJ IDEA 2025.1 or later
 - Grammar-Kit plugin installed in the IDE
 - Java 21 or later
+- Unix-like operating system (Linux, macOS) for Unix domain socket functionality
+  - Note: The MCP server works on all platforms including Windows
 
 ## Installation
 
-1. Download the latest release from the [Releases](https://github.com/yourusername/JunieIDEHelper/releases) page
+1. Download the latest release from the [Releases](https://github.com/RubbaBoy/JunieIDEHelper/releases) page
 2. In IntelliJ IDEA, go to Settings > Plugins > Install Plugin from Disk
 3. Select the downloaded .zip file
 4. Restart IntelliJ IDEA
 
 ## Usage
 
-Once the plugin is installed and IntelliJ IDEA is running, the Spring Boot server will start automatically. You can then use the HTTP endpoints to trigger Grammar-Kit's code generation actions.
+Once the plugin is installed and IntelliJ IDEA is running, both the MCP server and the Unix domain socket interface will start automatically. You can use either interface to trigger Grammar-Kit's code generation actions.
 
-### Generate Parser Code
+### With Junie
 
-To generate parser code from a .bnf file, send a POST request to the `/api/grammar-kit/generate-parser` endpoint with the full path to the .bnf file in the request body:
+Junie can execute the code generation by running one of the `generate-*.sh` scripts. These scripts may be put anywhere on your system. To let Junie know about them, reference them in your guidelines file with absolute paths, such as:
 
-```bash
-curl -X POST -H "Content-Type: text/plain" --data "/path/to/your/grammar.bnf" http://localhost:8090/api/grammar-kit/generate-parser
+```md
+## Code Generation
+
+After a .bnf or .flex file is modified and it is believed to work, they will need regeneration. This can be done by:
+
+**For .bnf file:**: Run the command `/home/adam/.mcp/generate-parser.sh "absolute path to .bnf file"`
+**For .flex file:**: Run the command `/home/adam/.mcp/generate-lexer.sh "absolute path to .flex file"`
+
+The only argument to both commands is an absolute path to the file.
 ```
 
-> Note: The server port (8090) can be configured in `src/main/resources/application.properties`.
+The following is an example of Junie using the tool to generate a .flex file, and verifying that the changes occurred:
 
-### Run JFlex Generator
+<img src="screenshots/example_usage.png" width="500" alt="Example screenshot in Junie">
 
-To run the JFlex generator for a .flex file, send a POST request to the `/api/grammar-kit/run-jflex` endpoint with the full path to the .flex file in the request body:
+### Unix Domain Socket Interface
+
+The Unix domain socket interface provides a more efficient way to trigger Grammar-Kit's code generation actions, especially for local development.
+
+#### Using Bash Scripts
+
+Two bash scripts are provided for easy interaction with the socket interface:
+
+##### Generate Parser Code
 
 ```bash
-curl -X POST -H "Content-Type: text/plain" --data "/path/to/your/lexer.flex" http://localhost:8090/api/grammar-kit/run-jflex
+./generate-parser.sh /path/to/your/grammar.bnf
 ```
 
-> Note: The server port (8090) can be configured in `src/main/resources/application.properties`.
+##### Run JFlex Generator
 
-## API Documentation
+```bash
+./generate-lexer.sh /path/to/your/lexer.flex
+```
 
-For detailed API documentation, see the [API Documentation](docs/api.md).
+#### Direct Socket Communication
+
+You can also communicate directly with the socket using netcat:
+
+```bash
+echo "GENERATE_PARSER:file=/path/to/your/grammar.bnf" | nc -U /tmp/grammar-kit-backend.sock
+echo "RUN_JFLEX:file=/path/to/your/lexer.flex" | nc -U /tmp/grammar-kit-backend.sock
+```
+
+### MCP Server
+
+Currently, the MCP server is commented out in `GrammarKitService.java:51`. This is due to the official Java MCP SDK not supporting the MCP version that Junie supports, however I expect it to be fixed soon. For use with other clients, simply uncomment it.
 
 ## Development
 
@@ -73,12 +108,3 @@ For detailed API documentation, see the [API Documentation](docs/api.md).
 ```bash
 ./gradlew runIde
 ```
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgements
-
-- [IntelliJ Platform SDK](https://plugins.jetbrains.com/docs/intellij/welcome.html)
-- [Grammar-Kit Plugin](https://plugins.jetbrains.com/plugin/6606-grammar-kit)

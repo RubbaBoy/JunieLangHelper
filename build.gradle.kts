@@ -2,17 +2,15 @@ plugins {
     id("java")
     id("org.jetbrains.kotlin.jvm") version "2.1.0"
     id("org.jetbrains.intellij.platform") version "2.5.0"
-    id("org.springframework.boot") version "3.2.0"
-    id("io.spring.dependency-management") version "1.1.4"
 }
 
-group = "is.yarr.junieidehelper"
+group = "is.yarr.junielanghelper"
 version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
-    maven { url = uri("https://repo.spring.io/milestone") }
     maven { url = uri("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies") }
+    maven { url = uri("https://jitpack.io") }
     intellijPlatform {
         defaultRepositories()
     }
@@ -28,16 +26,22 @@ dependencies {
 
         // Add Grammar-Kit plugin dependency
         plugin("org.jetbrains.idea.grammar:2023.3")
-        plugin("org.jetbrains.junie:252.204.141")
+        plugin("org.jetbrains.junie:251.204.141")
     }
 
-//    val runIde_IntelliJIDEA_EAP by intellijPlatformTesting.runIde.registering {
-//        type = org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.IntellijIdeaUltimate
-//        version = "251.27812.49"
-//    }
+    // MCP Java SDK dependencies
+    implementation("com.github.modelcontextprotocol:java-sdk:v0.11.0")
     
-    // Spring Boot dependencies
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    // Embedded Tomcat for servlet container
+    implementation("org.apache.tomcat.embed:tomcat-embed-core:11.0.8")
+    implementation("org.apache.tomcat.embed:tomcat-embed-el:10.1.19")
+    implementation("org.apache.tomcat.embed:tomcat-embed-websocket:10.1.19")
+    
+    // Jackson for JSON processing
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.16.1")
+    
+    // SLF4J for logging
+    implementation("org.slf4j:slf4j-api:2.0.11")
 }
 
 intellijPlatform {

@@ -1,29 +1,18 @@
-<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
-    <!-- Unique identifier of the plugin. It should be FQN. It cannot be changed between the plugin versions. -->
-    <id>is.yarr.junieidehelper.JunieIDEHelper</id>
+    <id>is.yarr.junielanghelper.JunieLangHelper</id>
 
-    <!-- Public plugin name should be written in Title Case.
-         Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-name -->
-    <name>JunieIDEHelper</name>
+    <name>JunieLangHelper</name>
 
-    <!-- A displayed Vendor name or Organization ID displayed on the Plugins Page. -->
-    <vendor url="https://www.yourcompany.com">YourCompany</vendor>
+    <vendor url="https://yarr.is/">Adam Yarris</vendor>
 
-    <!-- Description of the plugin displayed on the Plugin Page and IDE Plugin Manager.
-         Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-description -->
     <description><![CDATA[
-        IntelliJ plugin that hosts a Spring Boot server and provides functionality
+        IntelliJ plugin that hosts an MCP server and socket control to provide functionality
         to trigger Grammar-Kit's code generation actions programmatically.
     ]]></description>
 
-    <!-- Product and plugin compatibility requirements.
-         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
     <depends>com.intellij.modules.platform</depends>
 
-    <!-- Extension points defined by the plugin.
-         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-extension-points.html -->
     <extensions defaultExtensionNs="com.intellij">
-        <applicationService serviceImplementation="is.yarr.junieidehelper.services.GrammarKitService"/>
+        <postStartupActivity implementation="is.yarr.junielanghelper.services.GrammarKitStartupActivity"/>
     </extensions>
 </idea-plugin>
